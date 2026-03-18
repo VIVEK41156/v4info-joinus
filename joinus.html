@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Us | Career Portal</title>
+    <meta name="description" content="Explore job openings and apply with our AI assistant.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <link rel="stylesheet" href="joinus.css">
+</head>
+<body class="cp-body">
+    <header class="cp-mobile-header">
+        <div class="cp-mobile-logo"><span>◈</span> CareerHub</div>
+        <button class="cp-hamburger" id="cpHamburger"><span></span><span></span><span></span></button>
+    </header>
+    <div class="cp-sidebar-overlay" id="cpOverlay"></div>
+    <div class="cp-layout">
+        <aside class="cp-sidebar" id="cpSidebar">
+            <div class="cp-sidebar-logo"><span>◈</span> CareerHub</div>
+            <nav class="cp-sidebar-nav">
+                <div class="cp-nav-group">
+                    <p class="cp-nav-label">Locations</p>
+                    <button class="cp-nav-item active" data-city="bangalore" id="navBangalore">📍 Bangalore <span class="cp-nav-badge" id="badgeBangalore">0</span></button>
+                    <button class="cp-nav-item" data-city="hyderabad" id="navHyderabad">📍 Hyderabad <span class="cp-nav-badge" id="badgeHyderabad">0</span></button>
+                </div>
+                <div class="cp-nav-group">
+                    <p class="cp-nav-label">Admin</p>
+                    <button class="cp-nav-item hr" id="hrLoginBtn">🔐 HR Login</button>
+                </div>
+            </nav>
+            <div class="cp-sidebar-footer">
+                <button class="cp-chatbot-btn" id="openChatbot">
+                    <div class="cp-chatbot-btn-icon">💬</div>
+                    <div class="cp-chatbot-btn-text"><span class="cp-chatbot-title">Apply Now</span><span class="cp-chatbot-sub">AI Assistant</span></div>
+                    <div class="cp-chatbot-pulse"></div>
+                </button>
+            </div>
+        </aside>
+        <main class="cp-main">
+            <div class="cp-page-header">
+                <div><h1 class="cp-page-title" id="cityTitle">Bangalore Openings</h1><p class="cp-page-subtitle">Find your next role with us.</p></div>
+                <div class="cp-search-bar">🔍 <input type="text" class="cp-search-input" id="jobSearch" placeholder="Search role or skill..."></div>
+            </div>
+            <div class="cp-jobs-grid" id="jobsGrid"></div>
+            <div class="cp-empty-state" id="emptyState" style="display:none">🔍 <h3>No roles found</h3><p>Try another search or city.</p></div>
+        </main>
+    </div>
+    <button class="cp-fab" id="cpFab">💬<span class="cp-fab-pulse"></span></button>
+    <!-- Modals (Chatbot, HR, Job, Apply) -->
+    <div class="cp-modal" id="chatbotModal">
+        <div class="cp-chat-window">
+            <div class="cp-chat-header">Aria Assistant <button id="closeChatbot">✕</button></div>
+            <div class="cp-chat-body" id="chatBody"></div>
+            <div class="cp-chat-input-area" id="chatInputArea">
+                <input type="text" id="chatInput" placeholder="Answer here..." autocomplete="off">
+                <button id="chatSend">➜</button>
+            </div>
+            <div class="cp-file-panel" id="filePanel" style="display:none">
+                <div class="cp-file-drop-zone" id="fileDropZone">📎<p>Drop resume (PDF/DOCX)</p><label for="resumeInput">Browse</label><input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden></div>
+                <div class="cp-file-preview" id="filePreview" style="display:none"><span id="fileName"></span> <button id="fileRemove">✕</button></div>
+                <button class="cp-file-submit-btn" id="fileSubmitBtn" style="display:none">Continue</button>
+            </div>
+        </div>
+    </div>
+    <div class="cp-modal" id="hrModal">
+        <div class="cp-hr-window">
+            <button id="hrClose">✕</button><h2>HR Login</h2>
+            <form id="hrForm">
+                <input type="email" id="hrEmail" placeholder="Email" required>
+                <input type="password" id="hrPassword" placeholder="Password" required>
+                <button type="submit" onclick="if($('hrEmail').value==='hr@v4company.com' && $('hrPassword').value==='V4Hr@2024!'){ sessionStorage.setItem('hr_authed','1'); window.location.href='hr-dashboard.html'; } return false;">Login</button>
+            </form>
+        </div>
+    </div>
+    <div class="cp-modal" id="jobModal"><div class="cp-job-window"><button id="jobModalClose">✕</button><div id="jobModalContent"></div><div class="cp-job-actions"><button id="jobApplyBtn">AI Apply ✨</button><button id="jobApplyManualBtn">Apply Manually ✏️</button></div></div></div>
+    <div class="cp-apply-overlay" id="applyOverlay">
+        <div class="cp-apply-modal">
+            <div class="cp-apply-header">Form <span id="autofillBadge" style="display:none">✨ Auto-filled</span><button id="applyClose">✕</button></div>
+            <div class="cp-apply-body">
+                <form id="applyForm" autocomplete="off">
+                    <div class="cp-file-section"><label>Resume</label><input type="file" id="afResumeInput" accept=".pdf,.doc,.docx"><p id="afFileName"></p></div>
+                    <div class="cp-form-grid">
+                        <input type="text" id="afFirstName" placeholder="First Name"><input type="text" id="afLastName" placeholder="Last Name">
+                        <input type="email" id="afEmail" placeholder="Email"><input type="tel" id="afPhone" placeholder="Phone">
+                        <select id="afPosition"><option value="">Select Role</option></select>
+                        <select id="afExperience"><option value="">Experience</option><option value="0-3">0-3y</option><option value="3+">3y+</option></select>
+                        <input type="url" id="afLinkedin" placeholder="LinkedIn"><input type="url" id="afPortfolio" placeholder="Portfolio/GitHub">
+                    </div>
+                    <textarea id="afAbout" rows="4" placeholder="About you..."></textarea>
+                    <label><input type="checkbox" id="afConsent"> I agree</label>
+                    <button type="submit" id="afSubmit">Submit 🚀</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="cp-toast" id="applyToast" style="display:none">🎉 Success!</div>
+    <script src="joinus.script"></script>
+</body>
+</html>

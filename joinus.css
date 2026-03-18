@@ -1,0 +1,57 @@
+:root {
+    --primary: #0066B2; --accent: #00B4D8; --dark: #10377A; --orange: #FF6000;
+    --bg: #f0f4fb; --card: #fff; --text: #1a1a2e; --muted: #6b7280; --border: #dde3ef;
+    --radius: 14px; --shadow: 0 4px 20px rgba(16,55,122,0.08);
+    --transition: 0.25s ease;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+/* Layout */
+.cp-layout { display: flex; min-height: 100vh; }
+.cp-sidebar { width: 300px; background: linear-gradient(160deg, var(--dark), var(--primary)); position: fixed; height: 100vh; display: flex; flex-direction: column; z-index: 100; transition: transform 0.3s; }
+.cp-main { margin-left: 300px; flex: 1; padding: 32px 5%; }
+
+/* Components */
+.cp-sidebar-logo, .cp-page-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.cp-sidebar-logo { color: #fff; font-weight: 800; font-size: 1.5rem; }
+.cp-nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border: none; background: none; color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 8px; font-weight: 500; transition: 0.2s; width: 100%; text-align: left; }
+.cp-nav-item:hover, .cp-nav-item.active { background: rgba(255,255,255,0.15); color: #fff; }
+.cp-nav-badge { margin-left: auto; background: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; }
+
+.cp-chatbot-btn { margin: 24px; padding: 16px; background: linear-gradient(135deg, var(--orange), #ff8c00); border: none; border-radius: var(--radius); color: #fff; cursor: pointer; display: flex; gap: 12px; align-items: center; position: relative; }
+.cp-search-bar { background: #fff; border: 1.5px solid var(--border); border-radius: 30px; padding: 8px 16px; display: flex; gap: 8px; align-items: center; width: 300px; }
+.cp-search-input { border: none; outline: none; flex: 1; font-size: 0.9rem; }
+
+/* Grid & Cards */
+.cp-jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.cp-job-card { background: #fff; padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; border: 1.5px solid transparent; transition: 0.3s; position: relative; overflow: hidden; }
+.cp-job-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.cp-job-card::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent); opacity: 0; transition: 0.3s; }
+.cp-job-card:hover::after { opacity: 1; }
+
+/* Modals */
+.cp-modal, .cp-apply-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.cp-modal.open, .cp-apply-overlay.open { display: flex; }
+.cp-chat-window, .cp-hr-window, .cp-job-window, .cp-apply-modal { background: #fff; border-radius: var(--radius); width: min(500px, 95%); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.2); animation: cpSlideUp 0.3s ease-out; }
+
+/* Forms */
+.cp-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input, select, textarea { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; outline: none; font-family: inherit; margin-bottom: 12px; }
+button[type="submit"], .cp-file-submit-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+/* Custom */
+.cp-fab { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: var(--primary); color: #fff; border-radius: 50%; border: none; font-size: 1.5rem; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.2); z-index: 90; }
+.cp-spin { animation: cpSpin 1s linear infinite; }
+@keyframes cpSpin { to { transform: rotate(360deg); } }
+@keyframes cpSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Mobile */
+@media (max-width: 800px) {
+    .cp-sidebar { transform: translateX(-100%); }
+    .cp-sidebar.active { transform: translateX(0); }
+    .cp-main { margin-left: 0; }
+    .cp-mobile-header { display: flex; background: var(--dark); color: #fff; padding: 15px; }
+    .cp-form-grid { grid-template-columns: 1fr; }
+}
